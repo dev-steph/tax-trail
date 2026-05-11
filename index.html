@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tax Trail — Journey Across Zambia</title>
+  <meta name="description" content="A ZRA civic education game. Travel Zambia as one of 20 roles and discover how your tax choices shape the nation around you.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- TITLE SCREEN -->
+<div class="screen" id="screen-title">
+  <canvas id="title-bg"></canvas>
+  <div class="title-ui">
+
+    <div>
+      <div class="t-eyebrow">A ZRA CIVIC EDUCATION GAME</div>
+      <div class="t-main">TAX TRAIL</div>
+      <div class="t-sub">JOURNEY ACROSS ZAMBIA</div>
+    </div>
+
+    <div class="t-story">
+      The year is 2024. You are an ordinary Zambian.
+      You are travelling from <strong>Livingstone to Chipata</strong>, building your life city by city.<br><br>
+      Along the way, life happens. Officers knock. Deadlines arrive. Opportunities tempt you.<br><br>
+      Every choice you make about tax is a choice about <em>what kind of country you want to live in</em>.
+      High compliance means roads are built, hospitals are stocked, schools stay open.
+      Evasion means they are not.<br><br>
+      <strong>The world around you will show you the consequences.</strong>
+    </div>
+
+    <button class="start-btn" id="start-btn">BEGIN YOUR JOURNEY ▶</button>
+    <div class="blink">YOUR CHOICES BUILD OR BREAK THIS NATION</div>
+    <button class="mute-btn" id="mute-btn" onclick="this.textContent = Sound.toggleMute() ? '🔇 MUTE' : '🔊 SOUND'; this.classList.toggle('muted', Sound.muted);">🔊 SOUND</button>
+  </div>
+</div>
+
+
+<!-- LOGIN SCREEN -->
+<div class="screen" id="screen-login">
+  <canvas id="login-bg"></canvas>
+  <div class="login-ui">
+    <div class="t-eyebrow">A ZRA CIVIC EDUCATION GAME</div>
+    <div class="t-main" style="font-size:clamp(18px,4vw,28px);margin:8px 0 4px">TAX TRAIL</div>
+    <div class="t-sub" style="margin-bottom:18px">SIGN IN TO SAVE YOUR PROGRESS</div>
+
+    <div class="login-card">
+      <div class="setup-field">
+        <label class="setup-label" for="login-username">USERNAME</label>
+        <input class="setup-input" id="login-username" type="text" maxlength="22"
+               placeholder="Enter your name…" autocomplete="username">
+      </div>
+      <div class="setup-field">
+        <label class="setup-label" for="login-password">PASSWORD</label>
+        <input class="setup-input" id="login-password" type="password" maxlength="50"
+               placeholder="Enter password…" autocomplete="current-password">
+      </div>
+      <div class="login-status" id="login-status"></div>
+      <div class="login-btns">
+        <button class="start-btn login-go" id="login-btn">LOGIN ▶</button>
+        <button class="start-btn login-go reg" id="register-btn">REGISTER ▶</button>
+      </div>
+    </div>
+
+    <button class="mute-btn" id="login-skip-btn" style="margin-top:18px">▷ PLAY WITHOUT SAVING</button>
+    <div style="font-size:9px;color:var(--muted);margin-top:10px;text-align:center">
+      Requires XAMPP running at localhost — saves score to leaderboard
+    </div>
+  </div>
+</div>
+
+<!-- SETUP SCREEN -->
+<div class="screen" id="screen-setup">
+  <div class="setup-wrap">
+
+    <div class="setup-left">
+      <div class="setup-title">
+        <div class="t-eyebrow" style="margin-bottom:8px">TAX TRAIL — ZAMBIA</div>
+        <div class="setup-h1">WHO ARE YOU?</div>
+        <div class="setup-sub">Choose your sector, pick your role, then enter your name.</div>
+      </div>
+
+      <div class="setup-field">
+        <label class="setup-label" for="setup-username">YOUR NAME</label>
+        <input class="setup-input" id="setup-username" type="text" maxlength="22"
+               placeholder="Enter your name…" autocomplete="off">
+      </div>
+
+      <!-- Step 1: Sector picker -->
+      <div id="step-sector" class="setup-step">
+        <div class="setup-step-label">STEP 1 — CHOOSE YOUR SECTOR</div>
+        <div class="sector-grid" id="sector-grid"></div>
+      </div>
+
+      <!-- Step 2: Role picker -->
+      <div id="step-role" class="setup-step setup-step-hidden">
+        <button class="sector-back-btn" id="sector-back-btn">◀ BACK TO SECTORS</button>
+        <div class="setup-step-label" id="step-role-label">STEP 2 — CHOOSE YOUR ROLE</div>
+        <div class="role-grid" id="role-grid"></div>
+      </div>
+
+      <button class="start-btn setup-go" id="setup-start-btn">START JOURNEY ▶</button>
+    </div>
+
+    <div class="setup-right">
+      <div id="role-desc-panel" class="role-desc-panel">
+        <div class="rdesc-placeholder">← Select a sector to get started</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- MAP SCREEN -->
+<div class="screen" id="screen-map">
+
+
+  <div id="map-top">
+    <span id="map-title">TAX TRAIL — ZAMBIA</span>
+    <div id="map-fund-wrap">
+      <span id="map-fund-label">NATIONAL FUND</span>
+      <div id="map-fund-bar"><div id="map-fund-fill" style="width:50%;background:var(--yellow)"></div></div>
+      <span id="map-fund-val">50%</span>
+    </div>
+    <div id="map-state-badge" style="color:var(--yellow);border-color:var(--yellow)">STABLE</div>
+  </div>
+
+
+  <div id="map-canvas-wrap">
+    <canvas id="map-canvas"></canvas>
+
+
+    <div id="city-tip">
+      <div class="tip-name"></div>
+      <div class="tip-sub"></div>
+      <div class="tip-state"></div>
+    </div>
+  </div>
+
+
+  <div id="map-enter-zone">
+    <div id="map-city-info">
+      <div id="map-city-name">LIVINGSTONE</div>
+      <div id="map-city-desc"></div>
+      <div id="map-city-state"></div>
+    </div>
+    <button id="map-enter-btn">ENTER LIVINGSTONE ▶</button>
+  </div>
+
+</div>
+
+
+<!-- GAME SCREEN -->
+<div class="screen" id="screen-game">
+
+
+  <div id="game-hud">
+    <div class="hud-cell">
+      <div class="hud-lbl">
+        <svg width="10" height="10" viewBox="0 0 10 10"><circle cx="5" cy="5" r="4.5" fill="none" stroke="#f0c040" stroke-width="1.2"/><text x="5" y="8" text-anchor="middle" font-size="5.5" fill="#f0c040" font-family="monospace">K</text></svg>
+        KWACHA
+      </div>
+      <div class="hud-v y" id="hud-kwacha">K3,000</div>
+    </div>
+    <div class="hud-cell">
+      <div class="hud-lbl">
+        <svg width="10" height="10" viewBox="0 0 10 10"><path d="M5 9C2 6.8 0 5 0 3.1A3 3 0 015 2.5 3 3 0 0110 3.1C10 5 8 6.8 5 9z" fill="#f85149"/></svg>
+        WELLBEING
+      </div>
+      <div class="hud-v g" id="hud-wellbeing">100</div>
+    </div>
+    <div class="hud-cell">
+      <div class="hud-lbl">
+        <svg width="10" height="10" viewBox="0 0 10 10"><path d="M1 9L5 1 9 9z" fill="#3fb950"/></svg>
+        NATIONAL FUND
+      </div>
+      <div class="hud-v y" id="hud-fund">50%</div>
+    </div>
+    <div class="hud-cell">
+      <div class="hud-lbl">
+        <svg width="10" height="10" viewBox="0 0 10 10"><polygon points="5,0 10,10 0,10" fill="#f0c040"/></svg>
+        TAX DEBT
+      </div>
+      <div class="hud-v c" id="hud-debt">K0</div>
+    </div>
+    <div class="hud-cell">
+      <div class="hud-lbl">
+        <svg width="11" height="11" viewBox="0 0 11 11"><polygon points="5.5,0.5 7,4 10.5,4.3 8,6.5 8.8,10 5.5,8.2 2.2,10 3,6.5 0.5,4.3 4,4" fill="#f0c040"/></svg>
+        LEVEL
+      </div>
+      <div class="hud-v w" id="hud-level">1</div>
+    </div>
+    <div class="hud-cell hud-role">
+      <div class="role-dot"></div>
+      <div class="role-badge" id="role-badge">FARMER</div>
+    </div>
+    <div class="hud-cell hud-info-toggle" id="hud-info-toggle" title="Open info panel">
+      <div class="hud-lbl">INFO</div>
+      <div class="hud-toggle-icon">📋 ▶</div>
+    </div>
+  </div>
+
+  <div id="game-body">
+    <div id="game-left">
+
+
+      <div id="world-wrap">
+        <canvas id="world-canvas"></canvas>
+        <div id="world-overlays">
+          <div id="world-city-tag">🌊 LIVINGSTONE</div>
+          <div id="world-state-tag">STABLE</div>
+        </div>
+      </div>
+
+
+      <div id="journey-wrap">
+        <div id="j-lbl">JOURNEY</div>
+        <div id="j-bar"><div id="j-fill" style="width:0%"></div></div>
+        <div id="j-city">LIVINGSTONE</div>
+      </div>
+
+
+      <div id="action-panel"></div>
+
+    </div>
+
+    <div id="info-backdrop"></div>
+
+    <div id="game-right">
+      <div class="drawer-header">
+        <div class="drawer-title">📋 INFO &amp; STATS</div>
+        <button class="drawer-close-btn" id="drawer-close-btn">✕ CLOSE</button>
+      </div>
+
+      <div class="rp">
+        <div class="sec-t y">
+          <svg width="9" height="9" viewBox="0 0 9 9"><rect width="9" height="9" fill="#f0c040"/></svg>
+          NATIONAL FUND
+        </div>
+        <div class="rp-fund-track">
+          <div class="rp-fund-bar-outer">
+            <div id="rp-fund-fill" style="width:50%;background:var(--yellow)"></div>
+          </div>
+          <div id="rp-fund-label">50%</div>
+        </div>
+        <div class="rp-fund-hint">Tax collected funds public services:</div>
+        <div class="services-grid">
+          <div class="service-item funded" id="svc-roads"><span class="svc-icon">🛣️</span><span class="svc-name">Roads</span></div>
+          <div class="service-item funded" id="svc-hospitals"><span class="svc-icon">🏥</span><span class="svc-name">Health</span></div>
+          <div class="service-item funded" id="svc-schools"><span class="svc-icon">🏫</span><span class="svc-name">Schools</span></div>
+          <div class="service-item funded" id="svc-police"><span class="svc-icon">👮</span><span class="svc-name">Police</span></div>
+          <div class="service-item funded" id="svc-water"><span class="svc-icon">💧</span><span class="svc-name">Water</span></div>
+          <div class="service-item" id="svc-housing"><span class="svc-icon">🏘️</span><span class="svc-name">Housing</span></div>
+        </div>
+        <div class="rp-debt-line">Debt: <span id="rp-debt" style="color:var(--cyan)">K0</span></div>
+      </div>
+
+
+      <div class="rp">
+        <div class="sec-t y">
+          <svg width="9" height="9" viewBox="0 0 9 9"><rect width="9" height="9" fill="#f0c040"/></svg>
+          YOUR RESOURCES
+        </div>
+        <div id="res-dynamic-panel"></div>
+      </div>
+
+
+      <div class="rp">
+        <div class="sec-t c">
+          <svg width="9" height="9" viewBox="0 0 9 9"><polygon points="4.5,0 5.8,3 9,3.2 6.5,5.4 7.4,8.5 4.5,6.9 1.6,8.5 2.5,5.4 0,3.2 3.2,3" fill="#39d0d8"/></svg>
+          BADGES
+        </div>
+        <div class="badges">
+          <div class="badge t" data-b="REGISTERED">REGISTERED</div>
+          <div class="badge t" data-b="TAX PAID">TAX PAID</div>
+          <div class="badge t" data-b="VAT REG">VAT REG</div>
+          <div class="badge g" data-b="FILER">FILER</div>
+          <div class="badge y" data-b="EMPLOYER">EMPLOYER</div>
+          <div class="badge o" data-b="IMPORTER">IMPORTER</div>
+          <div class="badge g" data-b="MINER">MINER</div>
+
+          <div class="badge y" data-b="TOURISM">TOURISM</div>
+          <div class="badge o" data-b="CORPORATE">CORPORATE</div>
+          <div class="badge g" data-b="SME STAR">SME STAR</div>
+          <div class="badge y" data-b="LEGEND">LEGEND</div>
+        </div>
+      </div>
+
+
+      <div class="rp">
+        <div class="sec-t c">
+          <svg width="9" height="9" viewBox="0 0 9 9"><rect x="3" y="0" width="3" height="9" fill="#39d0d8"/><rect x="0" y="3" width="9" height="3" fill="#39d0d8"/></svg>
+          TOP CITIZENS
+        </div>
+        <div id="leaderboard"></div>
+      </div>
+
+
+      <div class="rp" style="flex:1">
+        <div class="sec-t y">
+          <svg width="9" height="9" viewBox="0 0 9 9"><rect width="9" height="9" fill="#f0c040"/></svg>
+          EVENT LOG
+        </div>
+        <div id="ev-log"><div class="log-e">Journey started. Good luck.</div></div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+
+<!-- ENDING SCREEN -->
+<div class="screen" id="screen-end">
+  <canvas id="end-bg"></canvas>
+  <div class="end-ui">
+    <div id="end-title">JOURNEY COMPLETE</div>
+    <div id="end-verdict"></div>
+    <button class="end-btn" onclick="location.reload()">PLAY AGAIN ▶</button>
+  </div>
+</div>
+
+
+
+
+<script src="events.js"></script>
+<script src="map.js"></script>
+<script src="world.js"></script>
+<script src="sound.js"></script>
+<script src="db.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
