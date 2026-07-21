@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tax Trail — Journey Across Zambia</title>
+  <meta name="description" content="Tax Trail is an educational journey game. Travel Zambia, make tax choices, and see how compliance shapes the country around you.">
+  <meta name="theme-color" content="#003366">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- TITLE -->
+<div class="screen" id="screen-title">
+  <div class="title-shell">
+    <canvas id="title-bg"></canvas>
+    <div class="title-ui">
+      <div class="title-ui-head">
+        <div class="zra-seal title-seal" aria-hidden="true"><span>TT</span></div>
+        <div class="t-eyebrow">Interactive education</div>
+        <div class="t-main">Tax Trail</div>
+        <div class="t-sub">Journey Across Zambia</div>
+      </div>
+      <div class="title-ui-body">
+        <div class="t-story">
+          You are an ordinary Zambian on the move. Destinations stay <strong>hidden on the map</strong>
+          until you arrive — your choices decide where the road leads next.<br><br>
+          Officers knock. Deadlines arrive. Markets tempt you.
+          Every tax choice is a choice about <em>what kind of country you want to live in</em>.
+          Compliance funds roads, hospitals and schools. Evasion does not.<br><br>
+          <strong>The world around you will show the consequences.</strong>
+        </div>
+        <div class="title-cta">
+          <button class="start-btn" id="start-btn">Begin your journey →</button>
+          <p class="blink">Your choices build — or break — this nation</p>
+          <button class="mute-btn title-mute" id="mute-btn" type="button"
+            onclick="this.textContent = Sound.toggleMute() ? '🔇 Sound off' : '🔊 Sound on'; this.classList.toggle('muted', Sound.muted);">🔊 Sound on</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- LOGIN -->
+<div class="screen" id="screen-login">
+  <div class="login-shell">
+    <canvas id="login-bg"></canvas>
+    <div class="login-ui">
+      <div class="login-ui-head">
+        <div class="zra-brand">
+          <div class="zra-seal" aria-hidden="true"><span>TT</span></div>
+          <div class="zra-brand-text">
+            <div class="zra-brand-org">Tax Trail</div>
+            <div class="zra-brand-tag">Sign in to save</div>
+          </div>
+        </div>
+        <div class="t-main">Sign in</div>
+        <div class="t-sub">Progress &amp; leaderboard</div>
+      </div>
+      <div class="login-card">
+        <div class="setup-field">
+          <label class="setup-label" for="login-username">Username</label>
+          <input class="setup-input" id="login-username" type="text" maxlength="22"
+                 placeholder="Enter your name…" autocomplete="username">
+        </div>
+        <div class="setup-field">
+          <label class="setup-label" for="login-password">Password</label>
+          <input class="setup-input" id="login-password" type="password" maxlength="50"
+                 placeholder="Enter password…" autocomplete="current-password">
+        </div>
+        <div class="login-status" id="login-status"></div>
+        <div class="login-btns">
+          <button class="start-btn login-go" id="login-btn" type="button">Login →</button>
+          <button class="start-btn login-go reg" id="register-btn" type="button">Register</button>
+        </div>
+      </div>
+      <div class="login-foot">
+        <button class="mute-btn" id="login-skip-btn" type="button">Continue without saving</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- SETUP -->
+<div class="screen" id="screen-setup">
+  <div class="zra-header">
+    <div class="zra-brand">
+      <div class="zra-seal" aria-hidden="true"><span>TT</span></div>
+      <div class="zra-brand-text">
+        <div class="zra-brand-org">Tax Trail</div>
+        <div class="zra-brand-tag">Choose your path in the economy</div>
+      </div>
+    </div>
+    <div class="zra-header-meta"></div>
+  </div>
+
+  <div class="setup-wrap">
+    <div class="setup-left">
+      <div class="setup-title">
+        <div class="t-eyebrow" style="margin-bottom:6px">Get started</div>
+        <div class="setup-h1">Who are you?</div>
+        <div class="setup-sub">Choose your sector and role for this journey.</div>
+        <div id="setup-welcome" class="setup-welcome" style="display:none"></div>
+      </div>
+
+      <div class="setup-field" id="setup-name-field">
+        <label class="setup-label" for="setup-username">Display name</label>
+        <input class="setup-input" id="setup-username" type="text" maxlength="22"
+               placeholder="Enter your name…" autocomplete="off">
+      </div>
+
+      <div id="step-sector" class="setup-step">
+        <div class="setup-step-label">Step 1 — Sector</div>
+        <div class="sector-grid" id="sector-grid"></div>
+      </div>
+
+      <div id="step-role" class="setup-step setup-step-hidden">
+        <button class="sector-back-btn" id="sector-back-btn" type="button">← Back to sectors</button>
+        <div class="setup-step-label" id="step-role-label">Step 2 — Role</div>
+        <div class="role-grid" id="role-grid"></div>
+      </div>
+
+      <button class="start-btn setup-go" id="setup-start-btn" type="button">Start journey →</button>
+    </div>
+
+    <div class="setup-right">
+      <div id="role-desc-panel" class="role-desc-panel">
+        <div class="rdesc-placeholder">← Select a sector to view tax duties for each role</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- MAP -->
+<div class="screen" id="screen-map">
+  <div id="map-top">
+    <span id="map-title">Tax Trail · Zambia</span>
+    <div id="map-fund-wrap">
+      <span id="map-fund-label">National fund</span>
+      <div id="map-fund-bar">
+        <div id="map-fund-fill" style="width:50%"></div>
+      </div>
+      <span id="map-fund-val">50%</span>
+    </div>
+    <div id="map-state-badge" style="color:#b8860b;border-color:#b8860b">STABLE</div>
+  </div>
+
+  <div id="map-canvas-wrap">
+    <canvas id="map-canvas"></canvas>
+    <div id="city-tip">
+      <div class="tip-name"></div>
+      <div class="tip-sub"></div>
+      <div class="tip-state"></div>
+    </div>
+  </div>
+
+  <div id="map-enter-zone">
+    <div id="map-city-info">
+      <div id="map-city-name">LIVINGSTONE</div>
+      <div id="map-city-desc"></div>
+      <div id="map-city-state"></div>
+    </div>
+    <button id="map-enter-btn" type="button">Enter Livingstone →</button>
+  </div>
+</div>
+
+
+<!-- GAME -->
+<div class="screen" id="screen-game">
+  <div id="game-hud">
+    <div class="hud-cell">
+      <div class="hud-lbl">Kwacha</div>
+      <div class="hud-v y" id="hud-kwacha">K3,000</div>
+    </div>
+    <div class="hud-cell">
+      <div class="hud-lbl">Wellbeing</div>
+      <div class="hud-v g" id="hud-wellbeing">100</div>
+    </div>
+    <div class="hud-cell">
+      <div class="hud-lbl">National fund</div>
+      <div class="hud-v y" id="hud-fund">50%</div>
+    </div>
+    <div class="hud-cell">
+      <div class="hud-lbl">Tax debt</div>
+      <div class="hud-v c" id="hud-debt">K0</div>
+    </div>
+    <div class="hud-cell hud-shop" id="hud-shop-btn" title="Open market">
+      <div class="hud-lbl">Market</div>
+      <div class="hud-v w" style="font-size:14px">🛒</div>
+    </div>
+    <div class="hud-cell hud-role">
+      <div class="role-dot"></div>
+      <div class="role-badge" id="role-badge">PLAYER · ROLE</div>
+    </div>
+    <div class="hud-cell hud-info-toggle" id="hud-info-toggle" title="Citizen dashboard">
+      <div class="hud-lbl">Info</div>
+      <div class="hud-toggle-icon">☰</div>
+    </div>
+  </div>
+
+  <div id="game-body">
+    <div id="game-left">
+      <div id="world-wrap">
+        <canvas id="world-canvas"></canvas>
+        <div id="world-overlays">
+          <div id="world-city-tag">Livingstone</div>
+          <div id="world-state-tag">Stable</div>
+        </div>
+      </div>
+
+      <div id="journey-wrap">
+        <div id="j-lbl">Trail</div>
+        <div id="j-bar"><div id="j-fill" style="width:0%"></div></div>
+        <div id="j-city">LIVINGSTONE</div>
+      </div>
+
+      <div id="action-panel"></div>
+    </div>
+
+    <div id="info-backdrop"></div>
+
+    <div id="game-right">
+      <div class="drawer-header">
+        <div class="drawer-title">Dashboard</div>
+        <button class="drawer-close-btn" id="drawer-close-btn" type="button">Close</button>
+      </div>
+
+      <div class="rp">
+        <div class="sec-t">National fund</div>
+        <div class="rp-fund-track">
+          <div class="rp-fund-bar-outer">
+            <div id="rp-fund-fill" style="width:50%"></div>
+          </div>
+          <div id="rp-fund-label">50%</div>
+        </div>
+        <div class="rp-fund-hint">Tax revenue funds public services:</div>
+        <div class="services-grid">
+          <div class="service-item funded" id="svc-roads"><span class="svc-icon">🛣️</span><span class="svc-name">Roads</span></div>
+          <div class="service-item funded" id="svc-hospitals"><span class="svc-icon">🏥</span><span class="svc-name">Health</span></div>
+          <div class="service-item funded" id="svc-schools"><span class="svc-icon">🏫</span><span class="svc-name">Schools</span></div>
+          <div class="service-item funded" id="svc-police"><span class="svc-icon">👮</span><span class="svc-name">Police</span></div>
+          <div class="service-item funded" id="svc-water"><span class="svc-icon">💧</span><span class="svc-name">Water</span></div>
+          <div class="service-item" id="svc-housing"><span class="svc-icon">🏘️</span><span class="svc-name">Housing</span></div>
+        </div>
+        <div class="rp-debt-line">Debt: <span id="rp-debt" style="color:var(--teal)">K0</span></div>
+      </div>
+
+      <div class="rp">
+        <div class="sec-t" id="inv-sec-title">Inventory</div>
+        <div id="res-dynamic-panel"></div>
+        <button type="button" class="map-btn" id="drawer-shop-btn" style="width:100%;margin-top:10px">🛒 Buy supplies</button>
+      </div>
+
+      <div class="rp">
+        <div class="sec-t c">Badges</div>
+        <div class="badges">
+          <div class="badge t" data-b="REGISTERED">REGISTERED</div>
+          <div class="badge t" data-b="TAX PAID">TAX PAID</div>
+          <div class="badge t" data-b="VAT REG">VAT REG</div>
+          <div class="badge g" data-b="FILER">FILER</div>
+          <div class="badge y" data-b="EMPLOYER">EMPLOYER</div>
+          <div class="badge o" data-b="IMPORTER">IMPORTER</div>
+          <div class="badge g" data-b="MINER">MINER</div>
+          <div class="badge y" data-b="TOURISM">TOURISM</div>
+          <div class="badge o" data-b="CORPORATE">CORPORATE</div>
+          <div class="badge g" data-b="SME STAR">SME STAR</div>
+          <div class="badge y" data-b="LEGEND">LEGEND</div>
+        </div>
+      </div>
+
+      <div class="rp">
+        <div class="sec-t c">Top travellers</div>
+        <div id="leaderboard"></div>
+      </div>
+
+      <div class="rp" style="flex:1">
+        <div class="sec-t">Event log</div>
+        <div id="ev-log"><div class="log-e">Journey not started yet.</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- END -->
+<div class="screen" id="screen-end">
+  <div class="end-shell">
+    <canvas id="end-bg"></canvas>
+    <div class="end-ui">
+      <div class="end-ui-head">
+        <div class="zra-brand">
+          <div class="zra-seal" aria-hidden="true"><span>TT</span></div>
+          <div class="zra-brand-text">
+            <div class="zra-brand-org">Tax Trail</div>
+            <div class="zra-brand-tag">Final report</div>
+          </div>
+        </div>
+        <div id="end-title">Journey complete</div>
+      </div>
+      <div class="end-ui-body">
+        <div id="end-verdict"></div>
+        <button class="end-btn" type="button" onclick="location.reload()">Play again →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- MARKET OVERLAY -->
+<div class="message-overlay" id="trade-overlay" style="display:none;">
+  <div class="msg-box market-box">
+    <div class="msg-hdr">🛒 Market</div>
+    <div class="msg-body" id="trade-body"></div>
+    <button class="msg-close" id="trade-close-btn" type="button">Close market</button>
+  </div>
+</div>
+
+
+<script src="events.js"></script>
+<script src="map.js"></script>
+<script src="world.js"></script>
+<script src="sound.js"></script>
+<script src="db.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

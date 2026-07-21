@@ -1,0 +1,24 @@
+TAX TRAIL — HOW TO RUN (XAMPP)
+================================
+
+1. Open XAMPP Control Panel
+2. Start  Apache
+3. Start  MySQL
+4. First time only: double-click  setup-database.bat
+   (or import tax-trail1.sql into database "tax-trail1" in phpMyAdmin)
+
+5. Open this URL in your browser (NOT the Downloads folder file):
+
+      http://localhost/tax-trail/
+
+6. Click Register → play → close → Login later to continue
+
+If the login screen says "Cannot reach api.php":
+  - Apache is not green/running, OR
+  - You opened the file from Disk instead of localhost
+
+If it says "DB connection failed":
+  - MySQL is not running, OR
+  - Database tax-trail1 was never imported (run setup-database.bat)
+
+Guest "Continue without saving" works offline but will NOT resume later.
